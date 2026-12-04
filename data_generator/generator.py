@@ -1,6 +1,8 @@
 from glob import glob
 import pandas as pd
 import os
+import argparse
+
 
 COLUMNS = {
     "departments": ["department_id", "department_name"],
@@ -15,11 +17,12 @@ COLUMNS = {
                     "order_item_quantity", "order_item_subtotal", "order_item_product_price"],
 }
 
+DIMENSIONS = ["departments", "categories", "products", "customers"]
 
 source = "data/retail_db"
-table = "departments"
+# table = "departments"
 dest = 'landing'
-path = f"{table}/{table}.csv"
+# path = f"{table}/{table}.csv"
          
 def read(source, table):
     files = glob(f"{source}/{table}/part-*")
@@ -37,5 +40,20 @@ def write(df, dest, path):
     with open(target, "wb") as f:
         f.write(data)
     
-df = read(source, table)
-write(df, dest, path)
+# df = read(source, table)
+# write(df, dest, path)
+
+def main():
+    p = argparse.ArgumentParser(description='args', formatter_class=argparse.RawTextHelpFormatter)
+    p.add_argument("what", help="'dims', or the day to generate (YYYY-MM-DD)")
+    args = p.parse_args()
+
+    if args.what == "dims":
+        for table in DIMENSIONS:
+            df = read(source, table)
+            write(df, dest, f"{table}/{table}.csv")
+            print(f"{table}: landed")
+        return
+    
+if __name__ == "__main__":
+    main()
