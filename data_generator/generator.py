@@ -2,6 +2,7 @@ from glob import glob
 import pandas as pd
 import os
 import argparse
+from datetime import date
 
 
 COLUMNS = {
@@ -44,16 +45,25 @@ def write(df, dest, path):
 # write(df, dest, path)
 
 def main():
-    p = argparse.ArgumentParser(description='args', formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("what", help="'dims', or the day to generate (YYYY-MM-DD)")
-    args = p.parse_args()
+    # p = argparse.ArgumentParser(description='args', formatter_class=argparse.RawTextHelpFormatter)
+    # p.add_argument("what", help="'dims', or the day to generate (YYYY-MM-DD)")
+    # args = p.parse_args()
 
-    if args.what == "dims":
-        for table in DIMENSIONS:
-            df = read(source, table)
-            write(df, dest, f"{table}/{table}.csv")
-            print(f"{table}: landed")
-        return
+    # if args.what == "dims":
+    #     for table in DIMENSIONS:
+    #         df = read(source, table)
+    #         write(df, dest, f"{table}/{table}.csv")
+    #         print(f"{table}: landed")
+    #     return
+
+    orders = read(source, "orders")
+    order_day = pd.to_datetime(orders["order_date"]).dt.date # "2013-07-25 00:00:00.0" -> date
+    print(type(order_day))
+    print(order_day)
+    first, last = order_day.min(), order_day.max()
+    print(type(first))
+    print(first)
+    print(last)
     
 if __name__ == "__main__":
     main()
