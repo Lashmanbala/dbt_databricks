@@ -1,5 +1,6 @@
 from glob import glob
 import pandas as pd
+import os
 
 COLUMNS = {
     "departments": ["department_id", "department_name"],
@@ -17,6 +18,8 @@ COLUMNS = {
 
 source = "data/retail_db"
 table = "departments"
+dest = 'landing'
+path = f"{table}/{table}.csv"
          
 def read(source, table):
     files = glob(f"{source}/{table}/part-*")
@@ -26,4 +29,13 @@ def read(source, table):
 
     return pd.read_csv(files[0], header=None, names=COLUMNS[table], dtype=str, keep_default_na=False)
 
-print(read(source, table))
+def write(df, dest, path):
+    data = df.to_csv(index=False, lineterminator="\n").encode("utf-8")
+
+    target = f"{dest}/{path}"
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "wb") as f:
+        f.write(data)
+    
+df = read(source, table)
+write(df, dest, path)
