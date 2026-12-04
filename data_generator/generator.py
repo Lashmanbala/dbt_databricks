@@ -45,9 +45,9 @@ def write(df, dest, path):
 # write(df, dest, path)
 
 def main():
-    # p = argparse.ArgumentParser(description='args', formatter_class=argparse.RawTextHelpFormatter)
-    # p.add_argument("what", help="'dims', or the day to generate (YYYY-MM-DD)")
-    # args = p.parse_args()
+    p = argparse.ArgumentParser(description='args', formatter_class=argparse.RawTextHelpFormatter)
+    p.add_argument("what", help="'dims', or the day to generate (YYYY-MM-DD)")
+    args = p.parse_args()
 
     # if args.what == "dims":
     #     for table in DIMENSIONS:
@@ -58,12 +58,17 @@ def main():
 
     orders = read(source, "orders")
     order_day = pd.to_datetime(orders["order_date"]).dt.date # "2013-07-25 00:00:00.0" -> date
-    print(type(order_day))
-    print(order_day)
+
     first, last = order_day.min(), order_day.max()
-    print(type(first))
-    print(first)
-    print(last)
+
+
+    day = date.fromisoformat(args.what)
+
+    if not first <= day <= last:
+        raise SystemExit(f"No orders for {day}: the data covers {first} to {last}.")
+    
+    day_orders = orders[order_day == day]
+    print(day_orders)
     
 if __name__ == "__main__":
     main()
