@@ -69,6 +69,9 @@ def main():
     
     day_orders = orders[order_day == day]
     print(day_orders)
+    items = read(source, "order_items")
+    day_items = items[items["order_item_order_id"].isin(day_orders["order_id"])]
+    print(day_items)
     
 if __name__ == "__main__":
     main()
