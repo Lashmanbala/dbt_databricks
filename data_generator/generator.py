@@ -68,10 +68,14 @@ def main():
         raise SystemExit(f"No orders for {day}: the data covers {first} to {last}.")
     
     day_orders = orders[order_day == day]
-    print(day_orders)
+    # print(day_orders)
     items = read(source, "order_items")
     day_items = items[items["order_item_order_id"].isin(day_orders["order_id"])]
-    print(day_items)
+    # print(day_items)
+
+    write(day_orders, dest, f"orders/orders_{day}.csv")
+    write(day_items, dest, f"order_items/order_items_{day}.csv")
+    print(f"{day}: {len(day_orders)} orders, {len(day_items)} items")
     
 if __name__ == "__main__":
     main()
