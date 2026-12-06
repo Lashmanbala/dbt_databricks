@@ -1,8 +1,10 @@
-from glob import glob
+import glob
 import pandas as pd
 import os
 import argparse
 from datetime import date
+from dotenv import load_dotenv
+from databricks.sdk import WorkspaceClient
 
 
 COLUMNS = {
@@ -21,12 +23,10 @@ COLUMNS = {
 DIMENSIONS = ["departments", "categories", "products", "customers"]
 
 source = "data/retail_db"
-# table = "departments"
 dest = 'landing'
-# path = f"{table}/{table}.csv"
          
 def read(source, table):
-    files = glob(f"{source}/{table}/part-*")
+    files = glob.glob(f"{source}/{table}/part-*")
 
     if not files:
         raise SystemExit(f"No data files found in {source}/{table}")
@@ -38,23 +38,22 @@ def write(df, dest, path):
 
     target = f"{dest}/{path}"
     os.makedirs(os.path.dirname(target), exist_ok=True)
+
     with open(target, "wb") as f:
         f.write(data)
     
-# df = read(source, table)
-# write(df, dest, path)
 
 def main():
     p = argparse.ArgumentParser(description='args', formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("what", help="'dims', or the day to generate (YYYY-MM-DD)")
     args = p.parse_args()
 
-    # if args.what == "dims":
-    #     for table in DIMENSIONS:
-    #         df = read(source, table)
-    #         write(df, dest, f"{table}/{table}.csv")
-    #         print(f"{table}: landed")
-    #     return
+    if args.what == "dims":
+        for table in DIMENSIONS:
+            df = read(source, table)
+            write(df, dest, f"{table}/{table}.csv")
+            print(f"{table}: landed")
+        return
 
     orders = read(source, "orders")
     order_day = pd.to_datetime(orders["order_date"]).dt.date # "2013-07-25 00:00:00.0" -> date
@@ -68,14 +67,17 @@ def main():
         raise SystemExit(f"No orders for {day}: the data covers {first} to {last}.")
     
     day_orders = orders[order_day == day]
-    # print(day_orders)
+
     items = read(source, "order_items")
     day_items = items[items["order_item_order_id"].isin(day_orders["order_id"])]
-    # print(day_items)
 
     write(day_orders, dest, f"orders/orders_{day}.csv")
     write(day_items, dest, f"order_items/order_items_{day}.csv")
+
     print(f"{day}: {len(day_orders)} orders, {len(day_items)} items")
     
 if __name__ == "__main__":
-    main()
+    load_dotenv()
+    # main()
+    w = WorkspaceClient()
+    print(w.current_user.me().user_name)    # should print your email
