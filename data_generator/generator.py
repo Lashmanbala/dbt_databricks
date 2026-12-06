@@ -5,6 +5,7 @@ import argparse
 from datetime import date
 from dotenv import load_dotenv
 from databricks.sdk import WorkspaceClient
+import io
 
 
 COLUMNS = {
@@ -23,7 +24,8 @@ COLUMNS = {
 DIMENSIONS = ["departments", "categories", "products", "customers"]
 
 source = "data/retail_db"
-dest = 'landing'
+# dest = 'landing'
+dest = "/Volumes/retail_dev/landing/raw/"
          
 def read(source, table):
     files = glob.glob(f"{source}/{table}/part-*")
@@ -36,12 +38,20 @@ def read(source, table):
 def write(df, dest, path):
     data = df.to_csv(index=False, lineterminator="\n").encode("utf-8")
 
-    target = f"{dest}/{path}"
-    os.makedirs(os.path.dirname(target), exist_ok=True)
+    if dest.startswith("/Volumes/"):
+        w = WorkspaceClient()
 
-    with open(target, "wb") as f:
-        f.write(data)
-    
+        w.files.create_directory(dest)
+
+        full = f"{dest.rstrip('/')}/{path}"
+        w.files.upload(full, io.BytesIO(data), overwrite=True)
+    else:
+        target = f"{dest}/{path}"
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+
+        with open(target, "wb") as f:
+            f.write(data)
+ 
 
 def main():
     p = argparse.ArgumentParser(description='args', formatter_class=argparse.RawTextHelpFormatter)
@@ -78,6 +88,11 @@ def main():
     
 if __name__ == "__main__":
     load_dotenv()
-    # main()
-    w = WorkspaceClient()
-    print(w.current_user.me().user_name)    # should print your email
+    main()
+    
+    # print(w.current_user.me().user_name)    # should print your email
+
+    # path = "/Volumes/retail_dev/landing/raw/"
+    # w.files.create_directory(path)
+    # w.files.upload(f'{path}hello.csv', io.BytesIO(b"a,b\n1,2\n"), overwrite=True)
+    # print(f'{path}/{hello.csv}')
