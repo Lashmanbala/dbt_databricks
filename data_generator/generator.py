@@ -23,11 +23,10 @@ COLUMNS = {
 
 DIMENSIONS = ["departments", "categories", "products", "customers"]
 
-databricks_client = WorkspaceClient()
-
 source = os.environ.get("SOURCE")
-# dest = 'landing'
 dest = os.environ.get("DEST")
+
+databricks_client = WorkspaceClient() if dest.startswith("/Volumes/") else None
 
 def read(source, table):
     files = glob.glob(f"{source}/{table}/part-*")
@@ -44,7 +43,7 @@ def write(df, dest, path, databricks_client):
         databricks_client.files.create_directory(dest)
         full = f"{dest.rstrip('/')}/{path}"
         databricks_client.files.upload(full, io.BytesIO(data), overwrite=True)
-        
+
     else:
         target = f"{dest}/{path}"
         os.makedirs(os.path.dirname(target), exist_ok=True)
