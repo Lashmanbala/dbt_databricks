@@ -23,10 +23,12 @@ COLUMNS = {
 
 DIMENSIONS = ["departments", "categories", "products", "customers"]
 
-source = "data/retail_db"
+databricks_client = WorkspaceClient()
+
+source = os.environ.get("SOURCE")
 # dest = 'landing'
-dest = "/Volumes/retail_dev/landing/raw/"
-         
+dest = os.environ.get("DEST")
+
 def read(source, table):
     files = glob.glob(f"{source}/{table}/part-*")
 
@@ -35,16 +37,14 @@ def read(source, table):
 
     return pd.read_csv(files[0], header=None, names=COLUMNS[table], dtype=str, keep_default_na=False)
 
-def write(df, dest, path):
+def write(df, dest, path, databricks_client):
     data = df.to_csv(index=False, lineterminator="\n").encode("utf-8")
 
     if dest.startswith("/Volumes/"):
-        w = WorkspaceClient()
-
-        w.files.create_directory(dest)
-
+        databricks_client.files.create_directory(dest)
         full = f"{dest.rstrip('/')}/{path}"
-        w.files.upload(full, io.BytesIO(data), overwrite=True)
+        databricks_client.files.upload(full, io.BytesIO(data), overwrite=True)
+        
     else:
         target = f"{dest}/{path}"
         os.makedirs(os.path.dirname(target), exist_ok=True)
