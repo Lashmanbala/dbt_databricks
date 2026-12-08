@@ -23,8 +23,12 @@ COLUMNS = {
 
 DIMENSIONS = ["departments", "categories", "products", "customers"]
 
+load_dotenv()
 source = os.environ.get("SOURCE")
 dest = os.environ.get("DEST")
+
+if not source or not dest:
+    raise SystemExit("Set SOURCE and DEST in the environment or in .env")
 
 databricks_client = WorkspaceClient() if dest.startswith("/Volumes/") else None
 
@@ -36,7 +40,7 @@ def read(source, table):
 
     return pd.read_csv(files[0], header=None, names=COLUMNS[table], dtype=str, keep_default_na=False)
 
-def write(df, dest, path, databricks_client):
+def write(df, dest, path):
     data = df.to_csv(index=False, lineterminator="\n").encode("utf-8")
 
     if dest.startswith("/Volumes/"):
@@ -86,12 +90,6 @@ def main():
     print(f"{day}: {len(day_orders)} orders, {len(day_items)} items")
     
 if __name__ == "__main__":
-    load_dotenv()
+    
     main()
     
-    # print(w.current_user.me().user_name)    # should print your email
-
-    # path = "/Volumes/retail_dev/landing/raw/"
-    # w.files.create_directory(path)
-    # w.files.upload(f'{path}hello.csv', io.BytesIO(b"a,b\n1,2\n"), overwrite=True)
-    # print(f'{path}/{hello.csv}')
