@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per customer. No password, email or street.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    description: One row per product, with its category and department.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
