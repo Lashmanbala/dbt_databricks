@@ -1,0 +1,15 @@
+name: retail
+version: "1.0.0"
+profile: retail
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+models:
+  retail:
+    staging:
+      +schema: silver
+      +materialized: view
+    marts:
+      +schema: gold
+      +materialized: table

@@ -1,9 +1,13 @@
 x-airflow-common: &airflow-common
   build: .
+  env_file: .env
   image: retail-airflow:test
   volumes:
     - ./dags:/opt/airflow/dags
     - ./logs:/opt/airflow/logs
+    - ./include:/opt/airflow/include
+    - ../data_generator:/opt/airflow/data_generator:ro
+    - ../dbt/retail:/opt/airflow/dbt/retail
   environment: &airflow-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
@@ -15,6 +19,8 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api-server:8080/execution/
     AIRFLOW_ADMIN_USER: ${AIRFLOW_ADMIN_USER}
     AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+    DBT_TARGET_PATH: /tmp/dbt/target
+    DBT_LOG_PATH: /tmp/dbt/logs
   depends_on:
     postgres:
       condition: service_healthy
