@@ -1,0 +1,14 @@
+version: 1
+
+sources:
+  - name: bronze
+    database: retail_dev
+    schema: bronze
+    description: Raw tables loaded from the landing Volume by the Lakeflow pipeline.
+    tables:
+      - name: departments
+      - name: categories
+      - name: products
+      - name: customers
+      - name: orders
+      - name: order_items

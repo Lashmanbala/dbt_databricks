@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: stg_departments
+    description: One row per department.
+    columns:
+      - name: department_id
+        data_tests: [unique, not_null]
+
+  - name: stg_categories
+    description: One row per product category.
+    columns:
+      - name: category_id
+        data_tests: [unique, not_null]
+      - name: department_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_departments')
+                field: department_id
+              config:
+                severity: warn
+
+  - name: stg_products
+    description: One row per product.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: category_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_categories')
+                field: category_id
+              config:
+                severity: warn
+
+  - name: stg_customers
+    description: One row per customer, without password, email or street.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: stg_orders
+    description: One row per order, with a clean date and status.
+    columns:
+      - name: order_id
+        description: Primary key of the order.
+        data_tests: [unique, not_null]
+      - name: order_date
+        data_tests: [not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - COMPLETE
+                  - CLOSED
+                  - PENDING
+                  - PENDING_PAYMENT
+                  - PROCESSING
+                  - CANCELED
+                  - ON_HOLD
+                  - PAYMENT_REVIEW
+                  - SUSPECTED_FRAUD
+
+  - name: stg_order_items
+    description: One row per order line.
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
