@@ -9,3 +9,4 @@ select
     _loaded_at
 from {{ source('bronze', 'customers') }}
 where customer_id is not null
+{{ latest_record('customer_id') }}

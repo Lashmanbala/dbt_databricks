@@ -5,3 +5,4 @@ select
     _loaded_at
 from {{ source('bronze', 'departments') }}
 where department_id is not null
+{{ latest_record('department_id') }}

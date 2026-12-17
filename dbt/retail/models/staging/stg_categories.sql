@@ -6,3 +6,4 @@ select
     _loaded_at
 from {{ source('bronze', 'categories') }}
 where category_id is not null
+{{ latest_record('category_id') }}

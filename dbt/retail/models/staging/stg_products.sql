@@ -7,3 +7,4 @@ select
     _loaded_at
 from {{ source('bronze', 'products') }}
 where product_id is not null
+{{ latest_record('product_id') }}
