@@ -1,7 +1,8 @@
 """One run per day of retail_db: land the day's files -> refresh bronze -> dbt build."""
+import os
 from datetime import datetime, timedelta
 
-from airflow.sdk import DAG
+from airflow.sdk import DAG, task
 from airflow.providers.standard.operators.bash import BashOperator
 
 default_args = {
@@ -24,3 +25,21 @@ with DAG(
         task_id="generate_day",
         bash_command="python /opt/airflow/data_generator/generator.py {{ ds }}",
     )
+
+    @task(execution_timeout=timedelta(minutes=30))
+    def refresh_bronze():
+        """Start the bronze pipeline and wait. Raises if the update fails."""
+        from databricks.sdk import WorkspaceClient
+        from databricks.sdk.service.pipelines import UpdateInfoState
+
+        w = WorkspaceClient()  # reads DATABRICKS_HOST and DATABRICKS_TOKEN
+        pipeline_id = os.environ["BRONZE_PIPELINE_ID"]
+
+        update_id = w.pipelines.start_update(pipeline_id=pipeline_id).update_id
+        w.pipelines.wait_get_pipeline_idle(pipeline_id)
+
+        state = w.pipelines.get_update(pipeline_id, update_id).update.state
+        if state != UpdateInfoState.COMPLETED:
+            raise RuntimeError(f"Bronze update {update_id} finished as {state}")
+
+    generate_day >> refresh_bronze()
