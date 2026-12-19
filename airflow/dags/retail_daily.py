@@ -17,7 +17,7 @@ with DAG(
     dag_id="retail_daily",
     schedule="@daily",
     start_date=datetime(2013, 7, 25),
-    end_date=datetime(2014, 7, 24),
+    end_date=datetime(2013, 7, 30),
     catchup=True,
     max_active_runs=1,
     default_args=default_args,
