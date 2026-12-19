@@ -5,6 +5,9 @@ from datetime import datetime, timedelta
 from airflow.sdk import DAG, task
 from airflow.providers.standard.operators.bash import BashOperator
 
+DBT_DIR = "/opt/airflow/dbt/retail"
+PROFILES_DIR = "/opt/airflow/include"
+
 default_args = {
     "retries": 2,
     "retry_delay": timedelta(minutes=2),
@@ -41,5 +44,13 @@ with DAG(
         state = w.pipelines.get_update(pipeline_id, update_id).update.state
         if state != UpdateInfoState.COMPLETED:
             raise RuntimeError(f"Bronze update {update_id} finished as {state}")
+    
+    dbt_build = BashOperator(
+        task_id="dbt_build",
+        bash_command=(
+            f"cd {DBT_DIR} && "
+            f"$DBT_BIN build --profiles-dir {PROFILES_DIR} --project-dir {DBT_DIR}"
+        ),
+        )
 
-    generate_day >> refresh_bronze()
+    generate_day >> refresh_bronze() >> dbt_build
